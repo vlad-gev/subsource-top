@@ -14,42 +14,6 @@ RPDB = "https://api.ratingposterdb.com/t0-free-rpdb/imdb/poster-default/{}.jpg"
 IMDB = ("https://p.media-imdb.com/static-content/documents/v1/title/{}/"
         "ratings%3Fjsonp=imdb.rating.run:imdb.api.title.ratings/data.json")
 UI = ("ru", "en", "vi")
-LANGS = {  # код SubSource: (русский, английский, вьетнамский)
-    "english": ("английский", "English", "tiếng Anh"),
-    "vietnamese": ("вьетнамский", "Vietnamese", "tiếng Việt"),
-    "russian": ("русский", "Russian", "tiếng Nga"),
-    "arabic": ("арабский", "Arabic", "tiếng Ả Rập"),
-    "indonesian": ("индонезийский", "Indonesian", "tiếng Indonesia"),
-    "bengali": ("бенгальский", "Bengali", "tiếng Bengal"),
-    "farsi_persian": ("персидский", "Persian", "tiếng Ba Tư"),
-    "malay": ("малайский", "Malay", "tiếng Mã Lai"),
-    "korean": ("корейский", "Korean", "tiếng Hàn"),
-    "japanese": ("японский", "Japanese", "tiếng Nhật"),
-    "thai": ("тайский", "Thai", "tiếng Thái"),
-    "khmer": ("кхмерский", "Khmer", "tiếng Khmer"),
-    "sinhala": ("сингальский", "Sinhala", "tiếng Sinhala"),
-    "hindi": ("хинди", "Hindi", "tiếng Hindi"),
-    "turkish": ("турецкий", "Turkish", "tiếng Thổ Nhĩ Kỳ"),
-    "french": ("французский", "French", "tiếng Pháp"),
-    "german": ("немецкий", "German", "tiếng Đức"),
-    "italian": ("итальянский", "Italian", "tiếng Ý"),
-    "dutch": ("нидерландский", "Dutch", "tiếng Hà Lan"),
-    "danish": ("датский", "Danish", "tiếng Đan Mạch"),
-    "swedish": ("шведский", "Swedish", "tiếng Thụy Điển"),
-    "norwegian": ("норвежский", "Norwegian", "tiếng Na Uy"),
-    "finnish": ("финский", "Finnish", "tiếng Phần Lan"),
-    "greek": ("греческий", "Greek", "tiếng Hy Lạp"),
-    "hebrew": ("иврит", "Hebrew", "tiếng Do Thái"),
-    "polish": ("польский", "Polish", "tiếng Ba Lan"),
-    "czech": ("чешский", "Czech", "tiếng Séc"),
-    "bulgarian": ("болгарский", "Bulgarian", "tiếng Bulgaria"),
-    "romanian": ("румынский", "Romanian", "tiếng Romania"),
-    "portuguese": ("португальский", "Portuguese", "tiếng Bồ Đào Nha"),
-    "brazilian_portuguese": ("португальский (Бразилия)", "Portuguese (Brazil)", "tiếng Bồ Đào Nha (Brazil)"),
-    "spanish": ("испанский", "Spanish", "tiếng Tây Ban Nha"),
-    "spanish_spain": ("испанский (Испания)", "Spanish (Spain)", "tiếng Tây Ban Nha (châu Âu)"),
-    "spanish_latin_america": ("испанский (Лат. Америка)", "Spanish (Latin America)", "tiếng Tây Ban Nha (Mỹ Latinh)"),
-}
 
 
 def get(url, headers=None):
@@ -134,13 +98,14 @@ CSS = """
 @media(prefers-color-scheme:dark){:root{--bg:#161513;--card:#211f1c;--ink:#efece6;--mute:#a39d93;--line:#38342f;--acc:#f0b35e}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif}
 main{max-width:1320px;margin:auto;padding:28px 20px 48px}h1{font-size:28px;margin:0 0 6px}
-.note{color:var(--mute);margin:0 0 18px;max-width:75ch}.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 16px;margin-bottom:20px}.tabs{display:flex;gap:8px}
+.note{color:var(--mute);margin:0 0 18px;max-width:75ch}.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 16px;margin-bottom:14px}.tabs{display:flex;gap:8px}
 html[lang=ru] .t:not([lang=ru]),html[lang=en] .t:not([lang=en]),html[lang=vi] .t:not([lang=vi]){display:none}
 .tabs button{font:inherit;padding:7px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
 article{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
-article[hidden]{display:none}article img{display:block;width:100%;aspect-ratio:580/859;object-fit:cover;background:var(--line)}
+article[hidden],html.only-vi .novi{display:none}
+.only{display:flex;align-items:center;gap:8px;margin:0 0 20px;width:fit-content;cursor:pointer}.only input{width:18px;height:18px;margin:0;accent-color:var(--acc)}article img{display:block;width:100%;aspect-ratio:580/859;object-fit:cover;background:var(--line)}
 .p{position:relative;display:block}.novi .p img{filter:grayscale(1);opacity:.45}
 .badge{position:absolute;inset:0 0 auto;padding:7px 10px;background:#b3261e;color:#fff;font-size:13px;font-weight:650;line-height:1.25}
 article.novi{border-color:#b3261e}
@@ -155,9 +120,6 @@ def card(i, m):
     e = html.escape
     img = f'<img src="{m["img"]}" alt="Постер: {e(m["title"])}">' if m["img"] else '<img alt="Нет постера">'
     url = m["url"]
-    codes = [l for l, _ in m["languages"].most_common(3)]
-    names = [LANGS.get(c, (c.replace("_", " "),) * 3) for c in codes]
-    langs = [e(", ".join(n[i] for n in names)) for i in range(3)]
     if m["rating"][0]:
         v = num(m["rating"][1])
         rate = (f'<a href="https://www.imdb.com/title/{e(m["imdbId"])}/">IMDb {m["rating"][0]:.1f}</a> '
@@ -166,8 +128,7 @@ def card(i, m):
         rate = tr("IMDb: нет оценки", "IMDb: no rating", "IMDb: chưa có điểm")
     kind = ("сериал", "series", "phim bộ") if m["type"] == "tvseries" else ("фильм", "movie", "phim lẻ")
     n = m["subtitles"]
-    info = tr(f"{kind[0]}, субтитров: {n}<br>{langs[0]}", f"{kind[1]}, subtitles: {n}<br>{langs[1]}",
-              f"{kind[2]}, phụ đề: {n}<br>{langs[2]}")
+    info = tr(f"{kind[0]}, субтитров: {n}", f"{kind[1]}, subtitles: {n}", f"{kind[2]}, phụ đề: {n}")
     badge = "" if m["vi"] else ('<span class="badge">' + tr("Нет вьетнамских субтитров", "No Vietnamese subtitles",
                                                            "Không có phụ đề tiếng Việt") + "</span>")
     return (f'<article data-type="{e(m["type"])}"{"" if m["vi"] else ' class="novi"'}><a class="p" href="{e(url)}">{img}{badge}</a><div class="b">'
@@ -223,19 +184,25 @@ def main():
     tabs = "".join(f'<button data-f="{f}" aria-pressed="{str(not f).lower()}">{tr(*x)}</button>' for f, x in (
         ("", ("Все", "All", "Tất cả")), ("movie", ("Фильмы", "Movies", "Phim lẻ")), ("tvseries", ("Сериалы", "Series", "Phim bộ"))))
     langs = "".join(f'<button data-l="{l}" lang="{l}" aria-pressed="false">{x}</button>' for l, x in zip(UI, ("Русский", "English", "Tiếng Việt")))
-    # Язык ставится до отрисовки: сохранённый выбор, затем язык браузера, затем английский.
+    only = tr("Только с вьетнамскими субтитрами", "Only with Vietnamese subtitles", "Chỉ phim có phụ đề tiếng Việt")
+    # Язык и фильтр ставятся до отрисовки: сохранённый выбор, затем язык браузера, затем английский.
     head_js = """const L=['ru','en','vi'],T=%s;let l;try{l=localStorage.getItem('lang')}catch{}
 if(!L.includes(l))l=(navigator.languages||[]).map(x=>x.slice(0,2)).find(x=>L.includes(x))||'en';
 function setLang(x){document.documentElement.lang=l=x;document.title=T[L.indexOf(x)];
-document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===x))}setLang(l);""" % json.dumps(titles, ensure_ascii=False)
-    ui_js = """setLang(l);document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);try{localStorage.setItem('lang',l)}catch{}});
+document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===x))}setLang(l);
+let only=true;try{only=localStorage.getItem('onlyVi')!=='0'}catch{}
+function setOnly(x){only=x;document.documentElement.classList.toggle('only-vi',x)}setOnly(only);""" % json.dumps(titles, ensure_ascii=False)
+    ui_js = """setLang(l);const box=document.getElementById('only');box.checked=only;
+box.onchange=()=>{setOnly(box.checked);try{localStorage.setItem('onlyVi',only?'1':'0')}catch{}};
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);try{localStorage.setItem('lang',l)}catch{}});
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));
 document.querySelectorAll('article').forEach(c=>c.hidden=!!b.dataset.f&&c.dataset.type!==b.dataset.f)});"""
     (t.HERE / "top.html").write_text(f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{titles[0]}</title><style>{CSS}</style><script>{head_js}</script></head><body><main>
 <h1>{tr(*titles)}</h1><p class="note">{note}</p>
-<div class="top"><div class="tabs">{tabs}</div><div class="tabs">{langs}</div></div><script>{ui_js}</script>
+<div class="top"><div class="tabs">{tabs}</div><div class="tabs">{langs}</div></div>
+<label class="only"><input type="checkbox" id="only" autocomplete="off" checked>{only}</label><script>{ui_js}</script>
 <div class="grid">{cards}</div></main></body></html>""")
     print(f"Без вьетнамских субтитров: {sum(not m['vi'] for m in ranked)}, проверено запросом: {len(check)}")
     print(f"top.html: {len(ranked)} названий, запрошено карточек: {len(todo)}, постеров RPDB: {sum(m['src'] == 'rpdb' for m in ranked)}, "
